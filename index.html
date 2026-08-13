@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHIẾU HỌC TẬP TIN HỌC 10_ CHỦ ĐỀ 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* Very dark slate */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.08), transparent 30%), /* Red glow */
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.15), transparent 40%), /* Blue glow */
+                linear-gradient(rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.9)),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(59, 130, 246, 0.03) 2px, rgba(59, 130, 246, 0.03) 4px); /* Scanlines */
+            background-attachment: fixed;
+            color: #f8fafc;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px) rotate(-1deg); }
+            50% { transform: translateX(6px) rotate(1deg); }
+            75% { transform: translateX(-6px) rotate(-1deg); }
+        }
+        .shake { animation: shake 0.4s; }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.6); }
+        }
+
+        .tech-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 20px rgba(59, 130, 246, 0.05);
+            position: relative;
+        }
+        .tech-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+        }
+
+        .tech-btn {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border: 1px solid #60a5fa;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .tech-btn::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg); transition: 0.6s ease;
+        }
+        .tech-btn:hover::after { left: 150%; }
+        .tech-btn:hover { box-shadow: 0 0 20px rgba(96, 165, 250, 0.6); }
+
+        .tech-btn-gold {
+            background: linear-gradient(135deg, #92400e, #d97706);
+            border-color: #fcd34d;
+            box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+        }
+        .tech-btn-gold:hover { box-shadow: 0 0 25px rgba(251, 191, 36, 0.6); }
+
+        /* Custom Radio & Buttons for Quiz */
+        .option-btn { 
+            transition: all 0.2s; 
+            border: 1px solid #334155; 
+            background-color: rgba(30, 41, 59, 0.6); 
+            color: #cbd5e1; 
+        }
+        .option-btn:hover { border-color: #3b82f6; background-color: rgba(30, 41, 59, 0.9); }
+        .option-btn.selected { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.15); color: #93c5fd; box-shadow: inset 0 0 15px rgba(59,130,246,0.1); }
+        /* Using Gold/Bronze for Correct, Red for Wrong */
+        .option-btn.correct { border-color: #eab308; background-color: rgba(234, 179, 8, 0.15); color: #fde047; box-shadow: 0 0 15px rgba(234,179,8,0.2); }
+        .option-btn.wrong { border-color: #ef4444; background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; box-shadow: 0 0 15px rgba(239,68,68,0.2); }
+
+        .tf-btn { transition: all 0.2s; background: #1e293b; color: #94a3b8; border: 1px solid #475569; }
+        .tf-btn.selected-true { background-color: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: #3b82f6; box-shadow: 0 0 10px rgba(59,130,246,0.2); }
+        .tf-btn.selected-false { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border-color: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.2); }
+        .tf-item-correct { border-left: 4px solid #eab308; background-color: rgba(234, 179, 8, 0.05); }
+        .tf-item-wrong { border-left: 4px solid #ef4444; background-color: rgba(239, 68, 68, 0.05); }
+        
+        .gold-text {
+            background: linear-gradient(to right, #fcd34d, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(217, 119, 6, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="startScreen" class="tech-card w-full max-w-md rounded-xl p-8 text-center fade-in border-t-2 border-t-amber-500">
+        <div class="mb-6 flex justify-center">
+            <div class="w-16 h-16 rounded-full border-2 border-blue-500 flex items-center justify-center bg-blue-900/30 shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+        </div>
+        
+        <h2 class="text-xs font-mono font-bold text-blue-400 uppercase tracking-[0.2em] mb-3">Trường THPT Long Hải - Phước Tỉnh</h2>
+        <h1 class="text-3xl md:text-4xl font-black gold-text leading-tight mb-2">PHIẾU HỌC TẬP<br>TIN HỌC 10</h1>
+        <div class="inline-block bg-red-900/50 border border-red-500/50 text-red-400 font-bold px-4 py-1.5 rounded text-sm mt-2 mb-8 shadow-[0_0_10px_rgba(239,68,68,0.3)]">CHỦ ĐỀ 2</div>
+        
+        <div class="text-left mb-8">
+            <label class="block text-sm font-semibold text-gray-400 mb-2 uppercase tracking-wide">Nhập mã / Họ tên học sinh:</label>
+            <input type="text" id="studentName" class="w-full p-4 bg-slate-900/80 border border-slate-600 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition font-medium text-lg text-white shadow-inner placeholder-slate-500" placeholder="Nguyễn Văn A...">
+            <p id="nameError" class="text-red-400 text-sm mt-2 hidden flex items-center gap-1 font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                Vui lòng nhập định danh để khởi động hệ thống!
+            </p>
+        </div>
+
+        <button id="startBtn" class="tech-btn w-full text-white font-bold text-lg py-4 rounded-lg transition transform hover:-translate-y-0.5">
+            KHỞI ĐỘNG BÀI KIỂM TRA
+        </button>
+        <p class="text-center text-xs mt-6 text-slate-500 font-mono">SYS_ADMIN: GV. Nguyễn Tiên - LHPT</p>
+    </div>
+
+    <div id="quizScreen" class="tech-card w-full max-w-2xl rounded-xl p-6 md:p-8 hidden">
+        
+        <!-- Info Header (Name & Attempt) -->
+        <div class="flex flex-wrap items-center justify-between bg-slate-900/80 border border-slate-700/80 p-3 rounded-lg mb-6 shadow-inner gap-3">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-900/50 p-1.5 rounded border border-blue-500/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <span id="quizStudentName" class="font-bold text-slate-200 uppercase tracking-wide text-sm"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lượt làm bài:</span>
+                <span id="quizAttemptNum" class="bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-0.5 rounded font-mono font-bold text-sm shadow-[0_0_8px_rgba(239,68,68,0.2)]"></span>
+            </div>
+        </div>
+
+        <!-- Progress Header -->
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-700">
+            <div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">Tiến độ</p>
+                <p class="text-lg font-mono font-bold text-blue-400">Câu <span id="currentQIndex" class="text-white">1</span>/<span id="totalQs">25</span></p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">Điểm hệ thống</p>
+                <p class="text-lg font-mono font-bold text-amber-500"><span id="currentScore" class="text-white">0</span> đ</p>
+            </div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="questionContainer" class="min-h-[200px]"></div>
+
+        <!-- Explanation Box -->
+        <div id="explanationBox" class="hidden mt-6 p-4 rounded-lg bg-red-950/40 border border-red-500/40 text-sm md:text-base shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+            <div class="flex items-start gap-3">
+                <div class="text-red-400 mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-red-400 block mb-1 tracking-wide uppercase text-xs">CẢNH BÁO LỖI! PHÂN TÍCH ĐÁP ÁN:</span>
+                    <div id="explanationText" class="text-slate-300 leading-relaxed font-medium"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="mt-8 flex gap-4 justify-end border-t border-slate-700 pt-6">
+            <button id="checkBtn" class="tech-btn text-white font-bold px-8 py-3 rounded-lg opacity-50 cursor-not-allowed transition" disabled>PHÂN TÍCH ĐÁP ÁN</button>
+            <button id="nextBtn" class="hidden tech-btn tech-btn-gold text-white font-bold px-8 py-3 rounded-lg transition transform hover:-translate-y-0.5">TẢI CÂU TIẾP THEO</button>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="tech-card w-full max-w-md rounded-xl p-8 text-center hidden fade-in border-t-2 border-t-blue-500">
+        <h2 class="text-3xl font-black text-blue-400 mb-1 tracking-wider uppercase">BÁO CÁO KẾT QUẢ</h2>
+        <p class="text-slate-400 font-mono text-sm mb-6 uppercase">Hệ thống THPT Long Hải - Phước Tỉnh</p>
+        
+        <div class="bg-slate-900/80 rounded-lg p-4 mb-8 text-left border border-slate-700 shadow-inner">
+            <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-800">
+                <span class="text-slate-400 text-sm font-semibold uppercase">Định danh:</span> 
+                <span id="resName" class="font-bold text-lg text-blue-300"></span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-sm font-semibold uppercase">Số lượt truy cập:</span> 
+                <span id="resAttempt" class="font-bold font-mono text-red-400"></span>
+            </div>
+        </div>
+
+        <!-- Glowing Score Circle -->
+        <div class="relative w-44 h-44 mx-auto bg-slate-900 rounded-full flex flex-col items-center justify-center shadow-[0_0_30px_rgba(217,119,6,0.2)] border-[6px] border-amber-500 mb-8">
+            <div class="absolute inset-0 rounded-full border-2 border-amber-300/30 animate-[spin_4s_linear_infinite]"></div>
+            <span id="resScoreText" class="text-6xl font-mono font-black gold-text">10</span>
+            <span class="text-xs font-bold text-amber-500/70 mt-1 uppercase tracking-[0.3em]">ĐIỂM</span>
+        </div>
+
+        <p id="resMessage" class="text-xl font-bold mb-4"></p>
+        
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="bg-slate-900/50 p-3 rounded border border-slate-700">
+                <p class="text-xs text-slate-400 uppercase font-bold mb-1">Trắc nghiệm</p>
+                <p class="font-mono text-lg"><span id="resMCQ" class="text-blue-400 font-bold"></span><span class="text-slate-500">/20</span></p>
+            </div>
+            <div class="bg-slate-900/50 p-3 rounded border border-slate-700">
+                <p class="text-xs text-slate-400 uppercase font-bold mb-1">Đúng/Sai</p>
+                <p class="font-mono text-lg"><span id="resTF" class="text-blue-400 font-bold"></span><span class="text-slate-500">/20</span></p>
+            </div>
+        </div>
+
+        <button id="retryBtn" class="tech-btn w-full text-white font-bold text-lg py-4 rounded-lg transition transform hover:-translate-y-0.5">
+            KHỞI TẠO LẠI BÀI KIỂM TRA
+        </button>
+        <p class="text-center text-xs mt-6 text-slate-600 font-mono">SYS_ADMIN: GV. Nguyễn Tiên - LHPT</p>
+    </div>
+
+    <script>
+        // Data Câu hỏi
+        const rawQuestions = [
+            // --- CÂU HỎI TRẮC NGHIỆM (20 CÂU) ---
+            { type: "mcq", q: "Một trường học kết nối các máy tính trong phòng máy, phòng giáo viên và thư viện để dùng chung tài nguyên. Mạng này thuộc loại nào?", options: ["A. Mạng cục bộ LAN trong phạm vi trường học.", "B. Mạng diện rộng WAN giữa nhiều khu vực khác nhau.", "C. Mạng Internet kết nối trên phạm vi toàn cầu.", "D. Mạng di động kết nối qua nhà cung cấp dịch vụ."], correct: 0, exp: "Mạng LAN (Local Area Network) là mạng kết nối các máy tính trong phạm vi địa lí nhỏ hẹp như trường học, toà nhà." },
+            { type: "mcq", q: "Trong một mạng máy tính, thiết bị nào có chức năng kết nối các mạng khác nhau và chuyển dữ liệu tới đúng mạng đích?", options: ["A. Bộ chia Hub dùng để chia đường truyền trong LAN.", "B. Bộ định tuyến Router dùng để kết nối các mạng.", "C. Bộ chuyển mạch Switch dùng để nối thiết bị trong LAN.", "D. Máy chủ Server dùng để cung cấp tài nguyên cho mạng."], correct: 1, exp: "Router (bộ định tuyến) làm nhiệm vụ kết nối các mạng (như LAN với Internet) và định tuyến đường đi cho dữ liệu." },
+            { type: "mcq", q: "Điểm khác biệt cơ bản nhất giữa mạng LAN và Internet là gì?", options: ["A. LAN dùng dây mạng, Internet chỉ dùng kết nối không dây.", "B. LAN chỉ truyền tệp, Internet truyền được nhiều loại dữ liệu.", "C. LAN có phạm vi nhỏ, Internet có phạm vi toàn cầu.", "D. LAN luôn miễn phí, Internet luôn phải trả phí sử dụng."], correct: 2, exp: "LAN (mạng cục bộ) giới hạn ở phạm vi rất nhỏ, trong khi Internet là mạng toàn cầu kết nối hàng tỉ thiết bị." },
+            { type: "mcq", q: "Internet có ảnh hưởng lớn đến hoạt động học tập vì người học có thể", options: ["A. học mà không cần bất kì thiết bị số nào.", "B. bỏ hoàn toàn việc học trực tiếp tại trường.", "C. sử dụng mọi nội dung trên mạng không cần chọn lọc.", "D. truy cập tài liệu và học trực tuyến ở nhiều nơi."], correct: 3, exp: "Internet cho phép học tập linh hoạt mọi lúc mọi nơi thông qua kho tài nguyên khổng lồ và các nền tảng trực tuyến." },
+            { type: "mcq", q: "An lưu ảnh và tài liệu trên Google Drive để có thể truy cập ở nhiều thiết bị. Đây là ví dụ tiêu biểu của", options: ["A. sử dụng dịch vụ lưu trữ trên điện toán đám mây.", "B. thiết lập mạng LAN để chia sẻ tệp trong gia đình.", "C. kết nối các thiết bị vào một hệ thống IoT.", "D. sử dụng phần mềm bảo vệ dữ liệu trên máy tính."], correct: 0, exp: "Google Drive, OneDrive... là các dịch vụ lưu trữ điện toán đám mây tiêu biểu, cho phép đồng bộ và truy cập dữ liệu từ xa." },
+            { type: "mcq", q: "Trong điện toán đám mây, mô hình cung cấp phần mềm ứng dụng cho người dùng qua Internet được gọi là", options: ["A. IaaS – hạ tầng được cung cấp như một dịch vụ.", "B. SaaS – phần mềm được cung cấp như một dịch vụ.", "C. PaaS – nền tảng được cung cấp như một dịch vụ.", "D. IoT – các thiết bị được kết nối qua mạng Internet."], correct: 1, exp: "SaaS (Software as a Service) cung cấp các phần mềm trực tuyến (như Google Docs, Office 365) thay vì phải cài đặt trên máy tính." },
+            { type: "mcq", q: "So với tự mua sắm toàn bộ phần cứng và phần mềm, sử dụng dịch vụ đám mây có lợi thế nào rõ nhất?", options: ["A. Người dùng phải tự quản lí mọi thiết bị và phần mềm.", "B. Người dùng chỉ có thể sử dụng tài nguyên trên một máy.", "C. Người dùng có thể sử dụng tài nguyên theo nhu cầu thực tế.", "D. Người dùng luôn phải trả cùng một mức phí cố định."], correct: 2, exp: "Điện toán đám mây cho phép người dùng chỉ trả tiền cho những gì họ dùng và dễ dàng tăng/giảm tài nguyên theo nhu cầu." },
+            { type: "mcq", q: "Một hệ thống IoT có đặc điểm nào sau đây?", options: ["A. Các thiết bị chỉ hoạt động riêng lẻ theo lệnh con người.", "B. Các thiết bị chỉ lưu dữ liệu tại bộ nhớ của chúng.", "C. Các cảm biến chỉ thu dữ liệu nhưng không gửi đi.", "D. Các thiết bị có thể thu thập và trao đổi dữ liệu qua mạng."], correct: 3, exp: "Điểm cốt lõi của IoT là các thiết bị thông minh được kết nối mạng, có thể thu thập, trao đổi dữ liệu và tự động phản hồi." },
+            { type: "mcq", q: "Một trang trại lắp cảm biến đo độ ẩm đất. Khi đất quá khô, hệ thống tự bật máy tưới và gửi thông báo cho người quản lí. Hệ thống này là ví dụ của", options: ["A. ứng dụng IoT trong hoạt động sản xuất nông nghiệp.", "B. dịch vụ SaaS dùng để quản lí dữ liệu trực tuyến.", "C. mạng LAN dùng để kết nối các máy tính trong trang trại.", "D. dịch vụ lưu trữ đám mây dành cho dữ liệu nông nghiệp."], correct: 0, exp: "Đây là Nông nghiệp thông minh - ứng dụng điển hình của IoT trong việc tự động hóa chăm sóc cây trồng dựa trên dữ liệu môi trường." },
+            { type: "mcq", q: "Hệ thống thu phí không dừng nhận dữ liệu từ thẻ gắn trên xe và tự động trừ tiền khi xe qua trạm. Lợi ích rõ nhất của hệ thống là", options: ["A. tăng số thao tác mà nhân viên phải thực hiện tại trạm.", "B. giảm thời gian chờ và hỗ trợ xử lí phương tiện nhanh hơn.", "C. làm cho mọi phương tiện phải dừng lâu hơn để kiểm tra.", "D. giảm khả năng tự động hoá trong quá trình thu phí."], correct: 1, exp: "Hệ thống giúp xe không cần dừng lại, giảm ùn tắc và tiết kiệm thời gian đáng kể." },
+            { type: "mcq", q: "Hành vi nào dưới đây được xem là một nguy cơ khi tham gia Internet?", options: ["A. Tìm kiếm tài liệu phục vụ cho việc học tập.", "B. Tham gia một lớp học trực tuyến của nhà trường.", "C. Tiếp nhận và phát tán thông tin giả chưa được kiểm chứng.", "D. Gửi thư điện tử cho giáo viên để trao đổi bài học."], correct: 2, exp: "Lan truyền thông tin giả mạo (Fake news) gây hoang mang dư luận và vi phạm pháp luật." },
+            { type: "mcq", q: "Vì sao người dùng cần bảo vệ thông tin cá nhân khi hoạt động trên mạng?", options: ["A. Vì thông tin cá nhân làm giảm tốc độ truy cập Internet.", "B. Vì thông tin cá nhân chiếm nhiều dung lượng bộ nhớ.", "C. Vì thông tin cá nhân chỉ sử dụng được khi không kết nối mạng.", "D. Vì kẻ xấu có thể lợi dụng thông tin để mạo danh hoặc lừa đảo."], correct: 3, exp: "Bảo vệ dữ liệu cá nhân giúp phòng tránh rủi ro bị ăn cắp danh tính, tống tiền hoặc lừa đảo tài chính." },
+            { type: "mcq", q: "Minh nhận được tin nhắn: “Tài khoản của bạn sắp bị khoá, hãy nhấn vào liên kết này và đăng nhập ngay”. Cách xử lí phù hợp nhất là", options: ["A. kiểm tra thông báo qua trang hoặc ứng dụng chính thức của dịch vụ.", "B. mở ngay liên kết vì nội dung thông báo có tính khẩn cấp.", "C. gửi liên kết cho bạn bè để nhờ người khác thử đăng nhập.", "D. nhập mật khẩu trước rồi đổi lại mật khẩu ngay sau đó."], correct: 0, exp: "Tuyệt đối không nhấn vào liên kết lạ. Hãy truy cập trực tiếp vào ứng dụng chính thức để kiểm tra tình trạng tài khoản." },
+            { type: "mcq", q: "Một học sinh liên tục bị một tài khoản nhắn tin xúc phạm và đe doạ trên mạng xã hội. Cách xử lí phù hợp nhất là", options: ["A. đáp trả bằng lời lẽ tương tự để người kia dừng lại.", "B. lưu bằng chứng, chặn tài khoản và báo cho người lớn.", "C. đăng công khai thông tin cá nhân của người xúc phạm.", "D. xoá toàn bộ tin nhắn và không cho bất kì ai biết."], correct: 1, exp: "Gặp bắt nạt trên mạng (Cyberbullying), cần giữ im lặng không đáp trả, chụp màn hình làm bằng chứng, chặn và nhờ sự hỗ trợ của người lớn/nhà trường." },
+            { type: "mcq", q: "Đặc điểm nào mô tả đúng nhất về virus máy tính?", options: ["A. Là phần mềm hoàn chỉnh có khả năng tự lây qua mạng.", "B. Là phần mềm nội gián thường được ngụy trang thành ứng dụng.", "C. Là đoạn mã độc thường cần gắn vào chương trình khác.", "D. Là phần mềm dùng để kiểm soát truy cập vào hệ thống."], correct: 2, exp: "Virus là đoạn mã độc hại KHÔNG thể tự hoạt động, nó luôn cần phải 'kí sinh' (gắn) vào một tệp tin hay chương trình khác." },
+            { type: "mcq", q: "Điểm khác nhau quan trọng giữa worm và virus là gì?", options: ["A. Worm chỉ hoạt động khi máy tính không kết nối Internet.", "B. Worm không thể gây ảnh hưởng đến dữ liệu trong máy.", "C. Worm luôn cần gắn vào một chương trình chủ để hoạt động.", "D. Worm là phần mềm hoàn chỉnh và có thể tự lây lan."], correct: 3, exp: "Khác với virus, Worm (Sâu máy tính) là một chương trình hoàn chỉnh, có khả năng tự sao chép và lây lan qua mạng mà không cần tệp tin chủ." },
+            { type: "mcq", q: "Trojan thường xâm nhập vào máy tính bằng cách nào?", options: ["A. Ngụy trang thành nội dung có ích để người dùng tự mở.", "B. Tự nhân bản liên tục qua mạng mà không cần người dùng.", "C. Bắt buộc phải gắn vào một tệp chương trình khác để chạy.", "D. Chỉ lây truyền qua USB và các thiết bị lưu trữ ngoài."], correct: 0, exp: "Trojan đánh lừa người dùng bằng cách giả danh là một phần mềm hữu ích, an toàn (ví dụ: phần mềm bẻ khoá, trò chơi miễn phí)." },
+            { type: "mcq", q: "Em nhận được một tệp chương trình từ địa chỉ email không quen biết. Trước khi mở tệp, em nên làm gì?", options: ["A. Đổi tên tệp để tránh chương trình nhận dạng được mã độc.", "B. Kiểm tra nguồn gửi và quét tệp bằng phần mềm bảo vệ.", "C. Mở thử tệp để xác định bên trong có nội dung gì.", "D. Tắt phần mềm chống virus để tránh chương trình chặn tệp."], correct: 1, exp: "Tệp đính kèm từ email lạ là nguồn lây mã độc phổ biến nhất. Luôn cần phần mềm diệt virus quét trước khi sử dụng." },
+            { type: "mcq", q: "Trong Windows Defender, nếu chỉ muốn kiểm tra một thư mục nghi có mã độc, người dùng nên chọn", options: ["A. Quick scan để kiểm tra nhanh các khu vực thường có nguy cơ.", "B. Full scan để kiểm tra tất cả dữ liệu trên các ổ đĩa.", "C. Custom scan để chỉ định thư mục cần được kiểm tra.", "D. Offline scan để quét khi Windows không hoạt động bình thường."], correct: 2, exp: "Custom scan (Quét tuỳ chỉnh) cho phép người dùng tự chọn chính xác tệp, thư mục hoặc ổ đĩa cụ thể cần quét." },
+            { type: "mcq", q: "Máy tính có dấu hiệu nhiễm mã độc khó loại bỏ khi Windows đang hoạt động. Kiểu quét phù hợp hơn là", options: ["A. Quick scan để kiểm tra nhanh những vị trí phổ biến.", "B. Full scan để quét toàn bộ tệp trong hệ thống đang chạy.", "C. Custom scan để chỉ kiểm tra một thư mục nghi ngờ.", "D. Offline scan để kiểm tra khi Windows chưa hoạt động đầy đủ."], correct: 3, exp: "Offline scan (Quét ngoại tuyến) khởi động lại máy và quét trước khi hệ điều hành tải lên, giúp diệt các mã độc cứng đầu bám sâu vào hệ thống." },
+
+            // --- CÂU HỎI ĐÚNG / SAI (5 CÂU) ---
+            { 
+                type: "tf", 
+                q: "Trường học xây dựng một mạng kết nối các máy tính tại phòng Tin học, thư viện và phòng giáo viên. Hệ thống còn được kết nối với Internet thông qua Router.", 
+                items: [
+                    { text: "a) Mạng nội bộ của trường có thể được xem là một mạng LAN.", val: true, exp: "Mạng kết nối trong phạm vi một trường học là mạng cục bộ (LAN)." },
+                    { text: "b) Router có thể làm nhiệm vụ kết nối mạng LAN với Internet.", val: true, exp: "Router (bộ định tuyến) dùng để kết nối các mạng với nhau, ví dụ LAN và Internet." },
+                    { text: "c) Mạng LAN của trường không thuộc sở hữu của cá nhân hay tổ chức nào.", val: false, exp: "Mạng LAN của trường thuộc quyền sở hữu và quản lí của trường học đó." },
+                    { text: "d) Internet có phạm vi kết nối rộng hơn mạng LAN của trường.", val: true, exp: "Internet là mạng toàn cầu, có phạm vi rộng lớn hơn rất nhiều so với mạng LAN." }
+                ]
+            },
+            { 
+                type: "tf", 
+                q: "Một gia đình dùng camera, cảm biến nhiệt độ và thiết bị điều khiển có kết nối mạng. Các thiết bị gửi dữ liệu về điện thoại và có thể tự bật/tắt theo điều kiện đã đặt.", 
+                items: [
+                    { text: "a) Camera và cảm biến có thể thực hiện việc thu thập dữ liệu.", val: true, exp: "Cảm biến và camera làm nhiệm vụ thu thập dữ liệu từ môi trường." },
+                    { text: "b) Các thiết bị trong hệ thống có thể trao đổi dữ liệu qua mạng.", val: true, exp: "Chúng liên tục gửi dữ liệu về máy chủ hoặc điện thoại qua kết nối mạng." },
+                    { text: "c) Hệ thống trên thể hiện đặc điểm của một ứng dụng IoT.", val: true, exp: "Đây là mô hình nhà thông minh (Smart Home), một ứng dụng điển hình của IoT." },
+                    { text: "d) Mọi hoạt động trong hệ thống đều phải do con người thao tác trực tiếp.", val: false, exp: "Hệ thống IoT có khả năng tự động hóa (tự bật/tắt theo điều kiện) mà không cần con người can thiệp trực tiếp liên tục." }
+                ]
+            },
+            { 
+                type: "tf", 
+                q: "Hà nhận được email thông báo đã trúng một phần quà có giá trị. Email yêu cầu Hà nhấn vào liên kết, đăng nhập tài khoản và nhập mật khẩu để nhận quà.", 
+                items: [
+                    { text: "a) Hà nên kiểm tra địa chỉ người gửi và nguồn thông tin trước khi thao tác.", val: true, exp: "Luôn cần xác minh nguồn gốc email trước khi thao tác để tránh các rủi ro lừa đảo." },
+                    { text: "b) Nội dung thông báo trúng thưởng là dấu hiệu đủ để tin email là thật.", val: false, exp: "Thông báo trúng thưởng thường là mồi nhử phổ biến của kẻ lừa đảo." },
+                    { text: "c) Hà không nên nhập mật khẩu vào một trang chưa được xác minh.", val: true, exp: "Nhập mật khẩu vào trang web lạ chưa xác minh có thể dẫn đến việc bị đánh cắp tài khoản." },
+                    { text: "d) Tình huống trên có thể là một hình thức lừa đảo trên mạng.", val: true, exp: "Đây là một kịch bản lừa đảo (phishing) rất điển hình trên không gian mạng." }
+                ]
+            },
+            { 
+                type: "tf", 
+                q: "Nam nhận được một tệp chương trình từ người không quen biết. Người gửi giới thiệu đây là phần mềm miễn phí rất hữu ích và đề nghị Nam cài ngay.", 
+                items: [
+                    { text: "a) Tệp từ nguồn không rõ có thể chứa phần mềm độc hại.", val: true, exp: "Tệp từ người lạ, không rõ nguồn gốc luôn tiềm ẩn nguy cơ chứa mã độc." },
+                    { text: "b) Virus thường phải gắn vào một chương trình khác để phát tán.", val: true, exp: "Đặc điểm của Virus là cần 'ký sinh' vào một tệp hoặc chương trình khác để có thể hoạt động." },
+                    { text: "c) Worm luôn phải dựa vào một chương trình chủ mới có thể lây lan.", val: false, exp: "Khác với virus, Worm (Sâu máy tính) có thể tự nhân bản và lây lan qua mạng độc lập mà không cần tệp chủ." },
+                    { text: "d) Trojan có thể ngụy trang thành một phần mềm có vẻ hữu ích.", val: true, exp: "Trojan đánh lừa người dùng tự cài đặt bằng cách giả dạng thành các phần mềm, tiện ích có ích." }
+                ]
+            },
+            { 
+                type: "tf", 
+                q: "Máy tính của một học sinh có dấu hiệu hoạt động bất thường. Học sinh mở Windows Defender để lựa chọn cách quét phù hợp.", 
+                items: [
+                    { text: "a) Quick scan phù hợp khi cần kiểm tra nhanh các vị trí thường có nguy cơ.", val: true, exp: "Quick scan giúp quét nhanh các khu vực trọng yếu, phổ biến thường bị mã độc tấn công." },
+                    { text: "b) Full scan phù hợp khi muốn kiểm tra toàn bộ tệp và chương trình trên ổ đĩa.", val: true, exp: "Full scan quét toàn diện mọi ngóc ngách hệ thống để tìm kiếm triệt để mã độc." },
+                    { text: "c) Custom scan cho phép người dùng lựa chọn thư mục hoặc vị trí cần kiểm tra.", val: true, exp: "Sử dụng Custom scan khi bạn chỉ nghi ngờ hoặc muốn kiểm tra một thư mục, tệp cụ thể." },
+                    { text: "d) Offline scan chỉ thích hợp khi muốn quét nhanh một thư mục cụ thể.", val: false, exp: "Offline scan dùng để quét chuyên sâu hệ thống trước khi Windows khởi động đầy đủ, không dùng để quét nhanh một thư mục." }
+                ]
+            }
+        ];
+
+        // System Variables
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let correctMCQ = 0;
+        let correctTF = 0;
+        let audioCtx;
+        let isRetryMode = false;
+        
+        // Element references
+        const elStartScreen = document.getElementById('startScreen');
+        const elQuizScreen = document.getElementById('quizScreen');
+        const elResultScreen = document.getElementById('resultScreen');
+        const elContainer = document.getElementById('questionContainer');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const expBox = document.getElementById('explanationBox');
+        const expText = document.getElementById('explanationText');
+
+        function initAudio() {
+            if(!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSound(type) {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if(type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if(!nameInput) {
+                document.getElementById('nameError').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('nameError').classList.add('hidden');
+            
+            // Record Attempt
+            let attempts = parseInt(localStorage.getItem('tin10_cd1_attempts') || '0');
+            attempts++;
+            localStorage.setItem('tin10_cd1_attempts', attempts);
+            localStorage.setItem('tin10_cd1_name', nameInput);
+
+            isRetryMode = false;
+            initAudio();
+            startQuiz();
+        });
+
+        function startQuiz() {
+            let mcqs = rawQuestions.filter(q => q.type === 'mcq');
+            let tfs = rawQuestions.filter(q => q.type === 'tf');
+            
+            if (isRetryMode) {
+                mcqs = shuffle([...mcqs]);
+                tfs = shuffle([...tfs]);
+            }
+            
+            // Cố định Trắc nghiệm luôn ở trước, Đúng/Sai ở sau
+            quizQuestions = [...mcqs, ...tfs];
+            
+            currentIndex = 0;
+            score = 0;
+            correctMCQ = 0;
+            correctTF = 0;
+            
+            // Set Quiz Header Data
+            document.getElementById('quizStudentName').innerText = localStorage.getItem('tin10_cd1_name');
+            document.getElementById('quizAttemptNum').innerText = localStorage.getItem('tin10_cd1_attempts');
+            
+            elStartScreen.classList.add('hidden');
+            elResultScreen.classList.add('hidden');
+            elQuizScreen.classList.remove('hidden');
+            elQuizScreen.classList.add('fade-in');
+            
+            document.getElementById('totalQs').innerText = quizQuestions.length;
+            renderQuestion();
+        }
+
+        let mcqSelected = null;
+        let tfSelected = {}; 
+
+        function renderQuestion() {
+            const q = quizQuestions[currentIndex];
+            document.getElementById('currentQIndex').innerText = currentIndex + 1;
+            document.getElementById('currentScore').innerText = score.toFixed(2);
+            
+            expBox.classList.add('hidden');
+            checkBtn.classList.remove('hidden');
+            checkBtn.disabled = true;
+            checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            nextBtn.classList.add('hidden');
+            
+            let html = '';
+            
+            if(q.type === 'mcq') {
+                mcqSelected = null;
+                html += `<div class="mb-5 inline-block bg-blue-900/40 text-blue-400 border border-blue-500/40 font-bold px-3 py-1 rounded text-xs uppercase tracking-widest shadow-[0_0_10px_rgba(59,130,246,0.2)]">Trắc nghiệm nhiều lựa chọn</div>`;
+                html += `<h3 class="text-xl font-bold text-slate-100 mb-6 leading-relaxed">${q.q}</h3>`;
+                html += `<div class="space-y-3">`;
+                q.options.forEach((opt, idx) => {
+                    html += `<div class="option-btn p-4 rounded-lg cursor-pointer flex items-center gap-4" data-idx="${idx}">
+                                <div class="w-6 h-6 rounded border-2 flex items-center justify-center shrink-0 border-current bg-slate-800"></div>
+                                <span class="font-medium text-base">${opt}</span>
+                             </div>`;
+                });
+                html += `</div>`;
+                elContainer.innerHTML = html;
+                
+                // Event Listeners for MCQ
+                const options = elContainer.querySelectorAll('.option-btn');
+                options.forEach(opt => {
+                    opt.addEventListener('click', function() {
+                        options.forEach(o => o.classList.remove('selected'));
+                        this.classList.add('selected');
+                        mcqSelected = parseInt(this.getAttribute('data-idx'));
+                        enableCheckBtn();
+                    });
+                });
+                
+            } else if(q.type === 'tf') {
+                tfSelected = {0:null, 1:null, 2:null, 3:null};
+                html += `<div class="mb-5 inline-block bg-purple-900/40 text-purple-400 border border-purple-500/40 font-bold px-3 py-1 rounded text-xs uppercase tracking-widest shadow-[0_0_10px_rgba(168,85,247,0.2)]">Trắc nghiệm Đúng / Sai</div>`;
+                html += `<h3 class="text-xl font-bold text-slate-100 mb-4 leading-relaxed">${q.q}</h3>`;
+                html += `<p class="text-sm text-amber-500/80 mb-6 italic font-medium flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            Phân tích và chọn ĐÚNG hoặc SAI cho TỪNG ý dưới đây:
+                         </p>`;
+                html += `<div class="space-y-4">`;
+                
+                q.items.forEach((item, idx) => {
+                    html += `
+                    <div class="bg-slate-800/60 p-4 rounded-lg border border-slate-700 tf-row transition-all" data-row="${idx}">
+                        <p class="text-slate-200 font-medium mb-4">${item.text}</p>
+                        <div class="flex gap-4">
+                            <button class="tf-btn flex-1 py-2.5 rounded font-bold uppercase tracking-wide hover:border-blue-400 hover:text-blue-400" data-idx="${idx}" data-val="true">Đúng</button>
+                            <button class="tf-btn flex-1 py-2.5 rounded font-bold uppercase tracking-wide hover:border-red-400 hover:text-red-400" data-idx="${idx}" data-val="false">Sai</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+                elContainer.innerHTML = html;
+                
+                // Event Listeners for TF
+                const tfBtns = elContainer.querySelectorAll('.tf-btn');
+                tfBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.getAttribute('data-idx'));
+                        const val = this.getAttribute('data-val') === 'true';
+                        
+                        // Clear selection in this row
+                        const rowBtns = elContainer.querySelectorAll(`.tf-btn[data-idx="${idx}"]`);
+                        rowBtns.forEach(b => {
+                            b.classList.remove('selected-true', 'selected-false');
+                            b.classList.add('bg-[#1e293b]', 'text-[#94a3b8]');
+                        });
+                        
+                        // Apply new selection
+                        if(val) {
+                            this.classList.add('selected-true');
+                        } else {
+                            this.classList.add('selected-false');
+                        }
+                        this.classList.remove('bg-[#1e293b]', 'text-[#94a3b8]');
+                        
+                        tfSelected[idx] = val;
+                        enableCheckBtn();
+                    });
+                });
+            }
+        }
+
+        function enableCheckBtn() {
+            const q = quizQuestions[currentIndex];
+            let canCheck = false;
+            
+            if(q.type === 'mcq') {
+                canCheck = (mcqSelected !== null);
+            } else {
+                canCheck = Object.values(tfSelected).every(v => v !== null);
+            }
+            
+            if(canCheck) {
+                checkBtn.disabled = false;
+                checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        checkBtn.addEventListener('click', () => {
+            checkBtn.classList.add('hidden');
+            const q = quizQuestions[currentIndex];
+            let isCompletelyCorrect = false;
+
+            if(q.type === 'mcq') {
+                const options = elContainer.querySelectorAll('.option-btn');
+                options.forEach(opt => opt.style.pointerEvents = 'none'); // disable clicks
+                
+                if(mcqSelected === q.correct) {
+                    isCompletelyCorrect = true;
+                    score += 0.25;
+                    correctMCQ++;
+                    options[mcqSelected].classList.add('correct');
+                } else {
+                    options[mcqSelected].classList.add('wrong');
+                    options[q.correct].classList.add('correct'); // show correct in gold
+                }
+            } 
+            else if(q.type === 'tf') {
+                const rows = elContainer.querySelectorAll('.tf-row');
+                let correctCountInTF = 0;
+                let tfExplanationHTML = `<div class="space-y-2 mt-2">`;
+                
+                const tfBtns = elContainer.querySelectorAll('.tf-btn');
+                tfBtns.forEach(btn => btn.style.pointerEvents = 'none');
+                
+                q.items.forEach((item, idx) => {
+                    const row = rows[idx];
+                    const isCorrect = (tfSelected[idx] === item.val);
+                    if(isCorrect) {
+                        correctCountInTF++;
+                        row.classList.add('tf-item-correct');
+                    } else {
+                        row.classList.add('tf-item-wrong');
+                        let userStr = tfSelected[idx] ? "Đúng" : "Sai";
+                        tfExplanationHTML += `
+                        <div class="bg-slate-900/50 p-3 rounded-lg border border-red-500/40">
+                            <span class="font-bold text-amber-500 mb-1 block">❌ Ý ${String.fromCharCode(97+idx)}) Bạn chọn ${userStr} là SAI.</span>
+                            <span class="text-slate-300 font-normal leading-relaxed">${item.exp}</span>
+                        </div>`;
+                    }
+                });
+                tfExplanationHTML += `</div>`;
+                
+                score += (correctCountInTF * 0.25);
+                correctTF += correctCountInTF;
+                if(correctCountInTF === 4) {
+                    isCompletelyCorrect = true;
+                } else {
+                    q.exp = tfExplanationHTML; // Cập nhật lại thông điệp lỗi cụ thể
+                }
+            }
+
+            // Audio & Feedback
+            document.getElementById('currentScore').innerText = score.toFixed(2);
+            if(isCompletelyCorrect) {
+                playSound('correct');
+            } else {
+                playSound('wrong');
+                elQuizScreen.classList.remove('shake');
+                void elQuizScreen.offsetWidth; // trigger reflow
+                elQuizScreen.classList.add('shake');
+                
+                expText.innerHTML = q.exp;
+                expBox.classList.remove('hidden');
+            }
+            
+            nextBtn.classList.remove('hidden');
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            if(currentIndex < quizQuestions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            elQuizScreen.classList.add('hidden');
+            elResultScreen.classList.remove('hidden');
+            
+            document.getElementById('resName').innerText = localStorage.getItem('tin10_cd1_name');
+            document.getElementById('resAttempt').innerText = localStorage.getItem('tin10_cd1_attempts');
+            document.getElementById('resScoreText').innerText = score.toFixed(2);
+            document.getElementById('resMCQ').innerText = correctMCQ;
+            document.getElementById('resTF').innerText = correctTF;
+            
+            const msgEl = document.getElementById('resMessage');
+            if(score === 10) {
+                msgEl.innerText = "XUẤT SẮC! HỆ THỐNG ĐÃ GHI NHẬN ĐIỂM TỐI ĐA 🏆";
+                msgEl.className = "text-xl font-bold text-amber-400 mb-4 tracking-wide";
+            } else if(score >= 8) {
+                msgEl.innerText = "ĐẠT CHUẨN! KIẾN THỨC CỦA BẠN RẤT VỮNG 🌟";
+                msgEl.className = "text-xl font-bold text-blue-400 mb-4 tracking-wide";
+            } else if(score >= 5) {
+                msgEl.innerText = "HOÀN THÀNH. HÃY TIẾP TỤC NÂNG CẤP DỮ LIỆU 👍";
+                msgEl.className = "text-xl font-bold text-yellow-500 mb-4 tracking-wide";
+            } else {
+                msgEl.innerText = "CẢNH BÁO: CẦN NẠP LẠI KIẾN THỨC VÀ THỬ LẠI 💪";
+                msgEl.className = "text-xl font-bold text-red-500 mb-4 tracking-wide";
+            }
+        }
+
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            isRetryMode = true;
+            startQuiz();
+        });
+
+    </script>
+</body>
+</html>
